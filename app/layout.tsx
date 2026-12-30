@@ -64,7 +64,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
         // The inline script below strips `no-js` before React hydrates, so the
     // server and client markup differ on this one attribute by design.
-    <html lang="en" className={`no-js ${poppins.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`no-js ${poppins.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         {/*
           Runs before first paint. If scripting is off this never executes, the
