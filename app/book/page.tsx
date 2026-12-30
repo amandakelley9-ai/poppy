@@ -38,9 +38,11 @@ export default function BookPage() {
           </a>
         </Reveal>
 
-        <Reveal className="mx-auto mt-14 max-w-3xl">
+        {/* Not in a Reveal: the form is so tall that on laptop screens too little
+            of it shows at first to trigger the fade-in, leaving a blank space. */}
+        <div className="mx-auto mt-14 max-w-3xl">
           <BookingFormSection />
-        </Reveal>
+        </div>
       </Container>
     </Section>
   );

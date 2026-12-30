@@ -15,19 +15,19 @@ export const metadata: Metadata = {
  */
 export default function FindUsPage() {
   return (
-    <Section>
+    <Section className="pt-12 lg:pt-32">
       <Container>
         <Reveal className="text-center">
           <Eyebrow>Find Us</Eyebrow>
           <h1 className="mt-5 text-5xl sm:text-6xl lg:text-7xl">find us on instagram</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
-            The trailer moves throughout {site.serviceArea}. We post our schedule and any
-            day-of changes on Instagram, so check there before you head out.
+            We post our schedule and any day-of changes on Instagram, so check there before
+            you head out.
           </p>
-          <div className="mt-9">
+          <div className="mt-7">
             <Button href={site.social.instagram} className="gap-2">
               <InstagramIcon size={18} />
-              See our schedule on Instagram
+              See our schedule
             </Button>
           </div>
           <p className="mt-4 text-sm text-ink/70">{site.social.instagramHandle}</p>

@@ -176,7 +176,7 @@ export default function HomePage() {
           <Reveal>
             <SectionHeading
               eyebrow="Find us"
-              title="where the trailer's parked"
+              title="find the trailer"
               lede="We post our schedule on Instagram, along with any day-of changes."
             />
           </Reveal>
@@ -184,7 +184,7 @@ export default function HomePage() {
           <Reveal className="mt-12 text-center">
             <Button href={site.social.instagram} variant="burgundy-outline" className="gap-2">
               <InstagramIcon size={18} />
-              See our schedule on Instagram
+              See our schedule
             </Button>
           </Reveal>
         </Container>

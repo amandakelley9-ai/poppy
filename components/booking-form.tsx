@@ -44,7 +44,7 @@ function submissionBody(d: BookingData) {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-2 text-sm font-medium text-poppy">
+    <p id={id} className="mt-2 scroll-mb-4 text-sm font-medium text-poppy">
       {message}
     </p>
   );
@@ -134,9 +134,16 @@ export function BookingForm() {
       setFormError("Please check the highlighted fields.");
       // Go to the first problem. The summary is a live region, so it is still
       // announced without taking focus.
-      requestAnimationFrame(() =>
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      );
+      requestAnimationFrame(() => {
+        const field = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+        if (!field) return;
+        // Scroll by hand: focus alone can leave the field's message off screen,
+        // and its smooth scroll would fight a second one.
+        field.focus({ preventScroll: true });
+        for (const el of [field, document.getElementById(`${field.id}-error`)]) {
+          el?.scrollIntoView({ behavior: "instant", block: "nearest" });
+        }
+      });
       return;
     }
 
