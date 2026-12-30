@@ -19,8 +19,11 @@ export const bookingSchema = z.object({
   phone: z
     .string()
     .trim()
-    .min(7, "Please enter a phone number we can reach you on.")
-    .max(40),
+    .max(40)
+    .refine(
+      (v) => v.replace(/\D/g, "").length >= 10,
+      "Please enter a phone number with area code.",
+    ),
 
   eventType: z.enum(bookingEventTypes, {
     message: "Please choose an event type.",
@@ -74,5 +77,8 @@ export const bookingSchema = z.object({
 export type BookingInput = z.input<typeof bookingSchema>;
 export type BookingData = z.output<typeof bookingSchema>;
 
-/** Anything faster than this is a script, not a person filling in a form. */
+/**
+ * Submissions are held until the form has been open this long. It slows down
+ * simple bots without discarding a real visitor whose browser autofilled it.
+ */
 export const MIN_FILL_MS = 3_000;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { bookingSchema, todayISO, MIN_FILL_MS, type BookingData } from "@/lib/booking-schema";
@@ -50,6 +50,15 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
+/** Guidance shown under an input, tied to it via aria-describedby. */
+function FieldHint({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={id} className="mt-2 text-sm text-ink/65">
+      {children}
+    </p>
+  );
+}
+
 const settings = ["Indoor", "Outdoor", "Both", "Not sure"] as const;
 
 const inputClass =
@@ -62,12 +71,21 @@ export function BookingForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const startedAt = useRef<number>(0);
   const errorSummary = useRef<HTMLDivElement>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
   const uid = useId();
   const fid = (name: string) => `${uid}-${name}`;
 
   useEffect(() => {
     startedAt.current = Date.now();
   }, []);
+
+  // The confirmation is far shorter than the form it replaces, so without this
+  // the visitor is left looking at the footer, unsure whether it sent.
+  useEffect(() => {
+    if (status !== "sent") return;
+    confirmation.current?.focus({ preventScroll: true });
+    confirmation.current?.scrollIntoView({ behavior: "instant", block: "start" });
+  }, [status]);
 
   /**
    * Preselects the event type from `?event=`, which every catering card links
@@ -114,18 +132,18 @@ export function BookingForm() {
       }
       setErrors(next);
       setFormError("Please check the highlighted fields.");
-      requestAnimationFrame(() => errorSummary.current?.focus());
+      // Go to the first problem. The summary is a live region, so it is still
+      // announced without taking focus.
+      requestAnimationFrame(() =>
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      );
       return;
     }
 
-    // Spam checks. On a static host these run here rather than on a server, so
-    // they only stop unsophisticated bots — the form service does the heavier
-    // filtering on its end. Both report success so a bot learns nothing.
+    // Spam check. On a static host this runs here rather than on a server, so
+    // it only stops unsophisticated bots — the form service does the heavier
+    // filtering on its end. It reports success so a bot learns nothing.
     if (payload.company) {
-      setStatus("sent");
-      return;
-    }
-    if (Date.now() - startedAt.current < MIN_FILL_MS) {
       setStatus("sent");
       return;
     }
@@ -142,6 +160,9 @@ export function BookingForm() {
     setFormError(null);
     setStatus("sending");
 
+    const wait = MIN_FILL_MS - (Date.now() - startedAt.current);
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+
     try {
       const response = await fetch(site.form.endpoint, {
         method: "POST",
@@ -151,9 +172,9 @@ export function BookingForm() {
       const body = await response.json().catch(() => ({}));
 
       if (!response.ok || body.success === false) {
+        // The service's own message is written for developers, not customers.
         setFormError(
-          body.message ??
-            `We couldn't send that just now. Please email us at ${site.cateringEmail}.`,
+          `We couldn't send that just now. Please try again, or email us at ${site.cateringEmail}.`,
         );
         setStatus("idle");
         requestAnimationFrame(() => errorSummary.current?.focus());
@@ -163,7 +184,7 @@ export function BookingForm() {
       setStatus("sent");
     } catch {
       setFormError(
-        `We couldn't reach the server. Please email us at ${site.cateringEmail}.`,
+        `We couldn't send that. Please check your connection and try again, or email us at ${site.cateringEmail}.`,
       );
       setStatus("idle");
       requestAnimationFrame(() => errorSummary.current?.focus());
@@ -174,25 +195,38 @@ export function BookingForm() {
   if (status === "sent") {
     return (
       <div
+        ref={confirmation}
+        tabIndex={-1}
         role="status"
-        className="rounded-[10px] border border-hairline bg-cream-deep p-10 text-center sm:p-14"
+        className="scroll-mt-24 rounded-[10px] border border-hairline bg-cream-deep p-10 text-center focus:outline-none sm:p-14"
       >
         <PoppyBloom className="mx-auto h-14 w-auto" />
         <h3 className="mt-6 text-3xl sm:text-4xl">that&apos;s with us</h3>
         <p className="mx-auto mt-4 max-w-md leading-relaxed text-ink/75">
           Thanks — your inquiry is in. We&apos;ll come back to you within{" "}
           <strong className="font-semibold text-ink">{site.responseTime}</strong> with
-          availability and a menu for your event. Check your inbox for a confirmation.
+          availability and a menu for your event. Need to add something? Email us at{" "}
+          <a
+            href={`mailto:${site.cateringEmail}`}
+            className="font-semibold text-poppy underline underline-offset-4"
+          >
+            {site.cateringEmail}
+          </a>
+          .
         </p>
       </div>
     );
   }
 
-  const field = (name: string) => ({
+  /** Pass `hint` when the field has a <FieldHint>, so both get announced. */
+  const field = (name: string, { hint = false } = {}) => ({
     id: fid(name),
     name,
     "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? `${fid(name)}-error` : undefined,
+    "aria-describedby":
+      [errors[name] && `${fid(name)}-error`, hint && `${fid(name)}-hint`]
+        .filter(Boolean)
+        .join(" ") || undefined,
   });
 
   return (
@@ -265,8 +299,11 @@ export function BookingForm() {
             <label htmlFor={fid("eventDate")} className="mb-2 block text-sm font-medium">
               Event date <span className="text-poppy">*</span>
             </label>
-            <input {...field("eventDate")} type="date" min={todayISO()} required className={inputClass} />
+            <input {...field("eventDate", { hint: true })} type="date" min={todayISO()} required className={inputClass} />
             <FieldError id={`${fid("eventDate")}-error`} message={errors.eventDate} />
+            <FieldHint id={`${fid("eventDate")}-hint`}>
+              Two to four weeks&apos; notice is best.
+            </FieldHint>
           </div>
 
           <div>
@@ -329,7 +366,7 @@ export function BookingForm() {
               Estimated guests <span className="text-poppy">*</span>
             </label>
             <input
-              {...field("guestCount")}
+              {...field("guestCount", { hint: true })}
               type="number"
               inputMode="numeric"
               min={1}
@@ -337,6 +374,9 @@ export function BookingForm() {
               className={inputClass}
             />
             <FieldError id={`${fid("guestCount")}-error`} message={errors.guestCount} />
+            <FieldHint id={`${fid("guestCount")}-hint`}>
+              Minimum {site.pricing.guestMinimum} guests and {site.pricing.eventMinimum} per event.
+            </FieldHint>
           </div>
 
           <div>
