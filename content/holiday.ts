@@ -29,7 +29,7 @@ export const holiday: Holiday = {
   activeFrom: "2026-08-01",
   activeUntil: "2027-01-05",
 
-  eyebrow: "Now booking · Fall + Winter 2026",
+  eyebrow: "Now booking · Winter events",
 
   /*
    * Headline options — pick one and delete the rest:

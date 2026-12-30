@@ -168,7 +168,7 @@ export default function MenuPage() {
             </div>
             <p className="mt-6 text-sm text-ink/60">
               Or{" "}
-              <Link href="/book" className="font-semibold text-poppy underline underline-offset-4">
+              <Link href="/book" className="inline-block py-3 font-semibold text-poppy underline underline-offset-4">
                 send us your date
               </Link>{" "}
               and we&apos;ll build one for you.
