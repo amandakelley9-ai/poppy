@@ -41,7 +41,9 @@ export function Hero() {
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
-              <Button href="/book" variant="poppy">
+              {/* Cream, not poppy: poppy and burgundy are the same value, so a
+                  poppy button disappears into this scrim. */}
+              <Button href="/book" variant="cream">
                 Book an Event
               </Button>
               <Button href="/menu" variant="cream-outline">
