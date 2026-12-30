@@ -64,10 +64,11 @@ You should rarely need to touch JSX. All copy and data live in `content/`:
 | `menu.ts` | Every menu item, description, price and dietary tag |
 | `holiday.ts` | The Holiday & Winter Events band (see below) |
 | `events.ts` | Event types, service cards, what's included, form dropdowns |
-| `schedule.ts` | Upcoming trailer dates, regular spots, fixed location |
 | `faq.ts` | The catering FAQ accordion |
 | `testimonials.ts` | Home page social proof |
 | `poppy-paths.ts` | Generated SVG path data — do not hand-edit |
+
+The trailer schedule is posted on Instagram, not kept on the site.
 
 ---
 

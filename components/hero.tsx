@@ -1,6 +1,6 @@
 import { Container, Button } from "./ui";
 import { HeroVideo } from "./hero-video";
-import { NextStop } from "./next-stop";
+import { ScheduleLink } from "./schedule-link";
 import { site } from "@/content/site";
 
 /**
@@ -10,7 +10,7 @@ import { site } from "@/content/site";
  * The scrim runs bottom-heavy so type sits on the darkest part of the frame no
  * matter what the video is showing at that moment.
  *
- * The next-stop panel sits beside the headline on large screens and beneath it
+ * The schedule panel sits beside the headline on large screens and beneath it
  * on small ones, so the first thing above the fold answers both "who is this"
  * and "where can I actually find them".
  */
@@ -53,7 +53,7 @@ export function Hero() {
           </div>
 
           <div className="w-full lg:w-[23rem] lg:shrink-0">
-            <NextStop />
+            <ScheduleLink />
           </div>
         </div>
       </Container>

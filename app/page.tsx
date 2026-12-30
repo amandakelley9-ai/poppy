@@ -6,10 +6,10 @@ import { HolidayBand } from "@/components/holiday-band";
 import { MenuCard } from "@/components/menu-card";
 import { Reveal } from "@/components/reveal";
 import { PoppyDivider } from "@/components/poppy-divider";
+import { InstagramIcon } from "@/components/social-icons";
 import { Container, Section, SectionHeading, Button, Eyebrow } from "@/components/ui";
 import { signatureCrepes } from "@/content/menu";
 import { services } from "@/content/events";
-import { futureEntries } from "@/content/schedule";
 import { site } from "@/content/site";
 
 /** The two mobile setups, shown under the intro. */
@@ -17,7 +17,7 @@ const setups = [
   {
     name: "The trailer",
     blurb:
-      "Parks up, plugs in and serves the line. Outdoor events, festivals, and our Saturdays in Draper.",
+      "Parks up, plugs in and serves the line. Outdoor events, festivals and markets.",
     image: "/images/trailer/trailer-exterior.jpg",
     alt: "The cream Poppy Crêpes trailer parked on a patio with its service window open and red-striped awnings out, red café tables and parasols beside it and mountains behind",
   },
@@ -31,7 +31,6 @@ const setups = [
 ];
 
 export default function HomePage() {
-  const upcoming = futureEntries().slice(0, 3);
   const hero = signatureCrepes.find((item) => item.hero)!;
   const rest = signatureCrepes.filter((item) => !item.hero);
 
@@ -178,43 +177,14 @@ export default function HomePage() {
             <SectionHeading
               eyebrow="Find us"
               title="where the trailer's parked"
-              lede="Catch us out in the wild — or book us for your own event."
+              lede="We post our schedule on Instagram, along with any day-of changes."
             />
           </Reveal>
 
-          {upcoming.length > 0 ? (
-            <Reveal className="mx-auto mt-12 max-w-3xl">
-              <ul className="divide-y divide-hairline border-y border-hairline">
-                {upcoming.map((entry) => (
-                  <li
-                    key={`${entry.date}-${entry.venue}`}
-                    className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5"
-                  >
-                    <div>
-                      <p className="text-lg font-semibold">{entry.venue}</p>
-                      <p className="text-sm text-ink/65">{entry.city}</p>
-                    </div>
-                    <p className="text-sm text-ink/75">
-                      {new Date(`${entry.date}T12:00:00`).toLocaleDateString("en-US", {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                      })}{" "}
-                      · {entry.startTime}–{entry.endTime}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ) : (
-            <Reveal className="mt-10 text-center text-ink/70">
-              <p>No public dates on the books right now — check back soon.</p>
-            </Reveal>
-          )}
-
           <Reveal className="mt-12 text-center">
-            <Button href="/find-us" variant="burgundy-outline">
-              All upcoming dates
+            <Button href={site.social.instagram} variant="burgundy-outline" className="gap-2">
+              <InstagramIcon size={18} />
+              See our schedule on Instagram
             </Button>
           </Reveal>
         </Container>
