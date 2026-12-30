@@ -229,9 +229,10 @@ export default function CateringPage() {
               lede={`Send us the details and we'll come back within ${site.responseTime} with availability and a menu.`}
             />
           </Reveal>
-          <Reveal className="mx-auto mt-14 max-w-3xl">
+          {/* Not in a Reveal: too tall to trigger the fade-in promptly. */}
+          <div className="mx-auto mt-14 max-w-3xl">
             <BookingFormSection />
-          </Reveal>
+          </div>
         </Container>
       </Section>
     </>
