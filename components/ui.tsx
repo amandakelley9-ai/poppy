@@ -116,13 +116,23 @@ const buttonVariants: Record<NonNullable<ButtonProps["variant"]>, string> = {
   "cream-outline": "border-2 border-cream/70 text-cream hover:bg-cream hover:text-burgundy",
 };
 
-/** Min height keeps every tap target at or above 44px. */
+/**
+ * Min height keeps every tap target at or above 44px. Links to other sites open
+ * in a new tab, so a visitor checking directions keeps their place here.
+ */
 export function Button({ href, children, variant = "poppy", className = "" }: ButtonProps) {
+  const classes = `inline-flex min-h-[44px] items-center justify-center rounded-[10px] px-6 py-3 text-sm font-semibold transition-colors duration-200 sm:text-base ${buttonVariants[variant]} ${className}`;
+
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {children}
+      </a>
+    );
+  }
+
   return (
-    <Link
-      href={href}
-      className={`inline-flex min-h-[44px] items-center justify-center rounded-[10px] px-6 py-3 text-sm font-semibold transition-colors duration-200 sm:text-base ${buttonVariants[variant]} ${className}`}
-    >
+    <Link href={href} className={classes}>
       {children}
     </Link>
   );

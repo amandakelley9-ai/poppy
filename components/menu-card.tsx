@@ -9,11 +9,15 @@ export function MenuCard({ item, size = "default" }: { item: MenuItem; size?: "d
   const src = item.image ?? `/images/crepes/${item.slug}.jpg`;
   const hero = size === "hero";
 
+  // From sm to lg the hero photo fills its column instead of holding 4:3. With
+  // both a ratio and a min-height, the ratio sets the width from the height and
+  // pushes the photo over the text beside it.
+
   return (
     <article
       className={`group overflow-hidden rounded-[10px] bg-cream-deep ${hero ? "sm:col-span-2 sm:grid sm:grid-cols-2 sm:items-center" : ""}`}
     >
-      <div className={`relative ${hero ? "aspect-[4/3] sm:h-full sm:min-h-[340px]" : "aspect-[4/3]"}`}>
+      <div className={`relative ${hero ? "aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-[340px] lg:aspect-[4/3] lg:h-auto" : "aspect-[4/3]"}`}>
         <Image
           src={src}
           alt={item.imageAlt}

@@ -1,0 +1,31 @@
+# Lints and builds every pull request, so problems surface before merging to
+# main, which deploys to the live site.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      # Also typechecks.
+      - run: npm run build
+
+      # See the same step in deploy.yml.
+      - name: Check the export has its navigation files
+        run: test -f out/menu/__next.menu.__PAGE__.txt

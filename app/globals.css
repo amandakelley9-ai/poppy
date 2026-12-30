@@ -81,6 +81,13 @@
 
   p { text-wrap: pretty; }
 
+  /* Clears the 72px sticky header when a field is scrolled into view. Not
+     `scroll-padding-top` on html: Chromium then restores the wrong scroll
+     position on browser back. */
+  form :is(input, select, textarea, button, [role="alert"]) {
+    scroll-margin-top: 6rem;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-poppy);
     outline-offset: 3px;
@@ -102,6 +109,9 @@
       transform: translateY(18px);
       transition: opacity 400ms ease-out, transform 400ms ease-out;
     }
+    /* Focus inside also reveals it, so tabbing never lands on something
+       invisible when too little is on screen to trip the observer. */
+    .reveal:focus-within,
     .reveal[data-revealed="true"] {
       opacity: 1;
       transform: none;

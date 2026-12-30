@@ -42,6 +42,11 @@ jobs:
 
       - run: npm run build
 
+      # Links between pages load these files. If Next ever names them
+      # differently, clicking a link can show a blank page. Fail here instead.
+      - name: Check the export has its navigation files
+        run: test -f out/menu/__next.menu.__PAGE__.txt
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

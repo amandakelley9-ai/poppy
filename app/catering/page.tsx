@@ -55,6 +55,8 @@ export default function CateringPage() {
           <span aria-hidden className="hidden h-4 w-px bg-hairline sm:block" />
           <span>
             Minimum <strong className="font-semibold">{site.pricing.guestMinimum} guests</strong>
+            {" and "}
+            <strong className="font-semibold">{site.pricing.eventMinimum}</strong> per event
           </span>
           <span aria-hidden className="hidden h-4 w-px bg-hairline sm:block" />
           <span>

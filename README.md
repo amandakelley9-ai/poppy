@@ -122,6 +122,12 @@ Two consequences:
 eating the `_next/` folder. Both must stay in `public/` so they end up inside
 `out/`. Deleting either breaks the live site.
 
+Pull requests are linted and built first by `.github/workflows/check.yml`.
+
+> **Don't publish an `out/` folder built on Windows.** Next.js misnames some
+> navigation files there, and clicking a link can show a blank page. The
+> workflow builds on Linux, which is unaffected, as is `npm run dev`.
+
 Check progress under the repo's **Actions** tab. A deploy takes about two
 minutes.
 
@@ -153,7 +159,7 @@ Worth knowing, since the form is the site's main job:
 | | Status |
 |---|---|
 | Client-side validation | Works — zod, inline field errors |
-| Honeypot + timing trap | Works, but client-side only, so weaker |
+| Honeypot + submit delay | Works, but client-side only, so weaker. Very fast submissions are held for a moment, never dropped. |
 | **Server-side validation** | **Gone.** No server. The form service is the only gatekeeper. |
 | **Branded customer auto-reply** | **Gone.** Visitors get the on-page confirmation instead of an email. Some services offer an autoresponder on paid plans — check yours. |
 | Reply-to the customer | Works — the `email` field sets it automatically |

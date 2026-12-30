@@ -29,16 +29,17 @@ export function HolidayBand({ variant = "full" }: { variant?: "full" | "banner" 
       className="on-burgundy relative overflow-hidden bg-burgundy text-cream"
       aria-labelledby="holiday-heading"
     >
-      {/* Cropped mark, bleeding off the right edge. Decorative. */}
+      {/* Cropped mark, bleeding off the right edge. Decorative. Only from xl,
+          where there is room for it beside the copy. */}
       <PoppyBloom
         tone="cream"
-        className={`pointer-events-none absolute top-1/2 hidden h-[68%] -translate-y-1/2 opacity-95 md:block ${
-          full ? "-right-10 lg:-right-4" : "-right-12 lg:-right-8"
+        className={`pointer-events-none absolute top-1/2 hidden h-[68%] -translate-y-1/2 opacity-95 xl:block ${
+          full ? "-right-4" : "-right-8"
         }`}
       />
-      {/* On narrow screens the mark sits behind the copy at low opacity
+      {/* Below xl the mark sits behind the copy at low opacity
           instead of beside it, so it never crowds the text. */}
-      <PoppyBloom tone="cream" className="pointer-events-none absolute -right-16 top-1/2 h-[60%] -translate-y-1/2 opacity-20 md:hidden" />
+      <PoppyBloom tone="cream" className="pointer-events-none absolute -right-16 top-1/2 h-[60%] -translate-y-1/2 opacity-20 xl:hidden" />
 
       <Container className={full ? "relative py-24 sm:py-28 lg:py-36" : "relative py-16 sm:py-20"}>
         <div className={`relative ${full ? "max-w-2xl" : "max-w-3xl"}`}>

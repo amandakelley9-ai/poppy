@@ -25,7 +25,7 @@ export const eventTypes: EventType[] = [
     slug: "holiday-parties",
     bookingType: "Holiday Party",
     name: "Holiday Parties",
-    blurb: "Company parties, family gatherings, and everything December throws at you.",
+    blurb: "Company parties, family gatherings, and everything the season throws at you.",
     image: null,
     imageAlt:
       "Three friends in coats and scarves at a lit-up winter market, holding open boxes of crêpes topped with ice cream",
@@ -118,7 +118,7 @@ export const services = [
   {
     name: "Food Trailer",
     blurb: "The full trailer rolls up, plugs in, and serves your line all night.",
-    href: "/find-us",
+    href: "/catering",
   },
   {
     name: "Private Catering",

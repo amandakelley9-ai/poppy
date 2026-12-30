@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Container } from "./ui";
 import { Logo } from "./logo";
@@ -18,37 +18,68 @@ const nav = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const [lastPathname, setLastPathname] = useState(pathname);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const close = () => setOpen(false);
+  // `trailingSlash` makes the pathname "/menu/", while the links say "/menu".
+  const currentPath = pathname.replace(/(.)\/$/, "$1");
 
-  // Lock scroll behind the open panel.
+  // Any navigation closes the panel, including browser back and forward.
+  // Links also close it on click, which covers a link to the current page.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
+
+  // While the panel is open: lock scroll behind it, close on Escape, and close
+  // when the viewport reaches `lg`. The panel and its toggle are both hidden
+  // from there up, so staying open would leave the page locked with no way out.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", onDesktop);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onDesktop);
     };
   }, [open]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-hairline bg-cream/90 backdrop-blur-md">
       <Container>
-        <div className="flex h-[72px] items-center justify-between gap-4">
+        <div className="flex h-[72px] items-center justify-between gap-2 sm:gap-4">
           <Link
             href="/"
+            onClick={close}
             className="flex min-h-[44px] shrink-0 items-center"
             aria-label="Poppy Crêpes — Crêperie & Café, home"
           >
-            <Logo className="h-7 text-[0.95rem] sm:h-8 sm:text-base" />
+            <Logo className="h-7 text-[0.95rem] max-[359px]:h-6 max-[359px]:text-[0.8rem] sm:h-8 sm:text-base" />
           </Link>
 
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-8">
               {nav.map((item) => {
-                const active = pathname === item.href;
+                const active = currentPath === item.href;
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`inline-flex min-h-[44px] items-center text-sm font-medium transition-colors hover:text-poppy ${
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-sm font-medium transition-colors hover:text-poppy ${
                         active ? "text-poppy" : "text-ink"
                       }`}
                     >
@@ -60,15 +91,17 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {/* The handle only earns its width from md up; below that the
-                glyph carries the link and the label would crowd the CTA. */}
+                glyph carries the link and the label would crowd the CTA. Under
+                390px there is no room for the glyph at a 44px tap size either,
+                and the menu panel and footer both carry the link. */}
             <a
               href={site.social.instagram}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Poppy Crêpes on Instagram, ${site.social.instagramHandle}`}
-              className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm font-medium text-ink transition-colors hover:text-poppy"
+              className="hidden min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-1 text-sm min-[390px]:inline-flex font-medium text-ink transition-colors hover:text-poppy"
             >
               <InstagramIcon size={18} />
               <span className="hidden md:inline">
@@ -78,6 +111,7 @@ export function Header() {
 
             <Link
               href="/book"
+              onClick={close}
               className="inline-flex min-h-[44px] items-center rounded-[10px] bg-poppy px-4 text-sm font-semibold text-cream transition-colors hover:bg-poppy-hover sm:px-5"
             >
               <span className="hidden sm:inline">Book an Event</span>
@@ -85,6 +119,7 @@ export function Header() {
             </Link>
 
             <button
+              ref={toggle}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
@@ -110,8 +145,8 @@ export function Header() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={pathname === item.href ? "page" : undefined}
+                    onClick={close}
+                    aria-current={currentPath === item.href ? "page" : undefined}
                     className="flex min-h-[52px] items-center border-b border-hairline/60 text-lg font-medium last:border-0"
                   >
                     {item.label}
@@ -123,7 +158,7 @@ export function Header() {
                   href={site.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
+                  onClick={close}
                   className="flex min-h-[52px] items-center gap-2 border-b border-hairline/60 text-lg font-medium last:border-0"
                 >
                   <InstagramIcon size={20} />
