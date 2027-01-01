@@ -19,7 +19,7 @@ const setups = [
     blurb:
       "Parks up, plugs in and serves the line. Outdoor events, festivals and markets.",
     image: "/images/trailer/trailer-fall.jpg",
-    alt: "Guests reading the menu at the cream Poppy Crêpes trailer under its red-striped awnings on a sunny fall day, with pumpkins, a parasol and autumn trees beside it",
+    alt: "Guests waiting at the cream Poppy Crêpes trailer under its red-striped awnings on a sunny fall day, while kids run past pumpkins and a branded cooler toward red café tables under peach parasols",
   },
   {
     name: "The cart",
